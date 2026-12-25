@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💚 Sylvie 🌸</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #0f0f18 0%, #1d1528 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    /* বড় Welcome Banner */
+    .banner {
+      background: linear-gradient(135deg, #ff4d88 0%, #8b5cf6 100%);
+      border-radius: 20px;
+      padding: 36px 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(255, 77, 136, 0.3);
+      margin-bottom: 24px;
+    }
+    .banner h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+    .banner p {
+      font-size: 15px;
+      opacity: 0.95;
+      line-height: 1.5;
+    }
+
+    /* অপশন বাটন */
+    .btn-container {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .main-btn {
+      background: #ff4d88;
+      color: #fff;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 77, 136, 0.4);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .main-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* গ্যালারি সেকশন */
+    #gallerySection {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+    .gallery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .gallery-header h2 {
+      font-size: 20px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .grid-item {
+      border-radius: 14px;
+      overflow: hidden;
+      background: #1f1f2e;
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .grid-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s;
+    }
+    .grid-item:hover img {
+      transform: scale(1.05);
+    }
+
+    /* ছবি বড় করে দেখার Modal */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    #lightbox img {
+      max-width: 100%;
+      max-height: 85vh;
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    }
+    #closeLightbox {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- হোম স্ক্রিন: বড় ব্যানার + Show My Pic অপশন -->
+  <div id="homeSection">
+    <div class="banner">
+      <h1>💚 স্বাগতম, Sylvie-তে! 🌸</h1>
+      <p id="welcomeText">হাই জান 😘 আমার স্পেশাল গ্যালারিতে তোমাকে স্বাগতম।</p>
+    </div>
+
+    <div class="btn-container">
+      <button class="main-btn" onclick="openGallery()">📸 Show My Pic</button>
+    </div>
+  </div>
+
+  <!-- গ্যালারি স্ক্রিন -->
+  <div id="gallerySection">
+    <div class="gallery-header">
+      <h2>📸 My Gallery</h2>
+      <button class="back-btn" onclick="closeGallery()">← Back</button>
+    </div>
+
+    <div class="grid">
+      <!-- এখানে তোমার GitHub-এ আপলোড করা ছবির নামগুলো বসাবে -->
+      <div class="grid-item" onclick="viewFull(this.querySelector('img').src)">
+        <img src="images/pic1.jpg" alt="Pic 1" />
+      </div>
+      <div class="grid-item" onclick="viewFull(this.querySelector('img').src)">
+        <img src="images/pic2.jpg" alt="Pic 2" />
+      </div>
+      <div class="grid-item" onclick="viewFull(this.querySelector('img').src)">
+        <img src="images/pic3.jpg" alt="Pic 3" />
+      </div>
+      <div class="grid-item" onclick="viewFull(this.querySelector('img').src)">
+        <img src="images/pic4.jpg" alt="Pic 4" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ফুল স্ক্রিন প্রিভিউ -->
+  <div id="lightbox" onclick="hideLightbox()">
+    <button id="closeLightbox" onclick="hideLightbox()">✕</button>
+    <img id="lightboxImg" src="" alt="Full View" />
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    // Telegram ইউজারের নাম দেখাবে
+    if (tg.initDataUnsafe?.user?.first_name) {
+      document.getElementById("welcomeText").innerText =
+        `হাই ${tg.initDataUnsafe.user.first_name} জান 😘 আমার স্পেশাল গ্যালারিতে তোমাকে স্বাগতম!`;
+    }
+
+    function openGallery() {
+      document.getElementById("homeSection").style.display = "none";
+      document.getElementById("gallerySection").style.display = "block";
+    }
+
+    function closeGallery() {
+      document.getElementById("gallerySection").style.display = "none";
+      document.getElementById("homeSection").style.display = "block";
+    }
+
+    function viewFull(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightbox").style.display = "flex";
+    }
+
+    function hideLightbox() {
+      document.getElementById("lightbox").style.display = "none";
+    }
+  </script>
+</body>
+</html>
