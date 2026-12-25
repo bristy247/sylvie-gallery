@@ -53,7 +53,7 @@
       font-weight: 600;
       cursor: pointer;
       box-shadow: 0 6px 20px rgba(255, 77, 136, 0.4);
-      transition: transform 0.2s, background 0.2s;
+      transition: transform 0.2s;
     }
     .main-btn:active {
       transform: scale(0.96);
@@ -62,25 +62,30 @@
     /* গ্যালারি সেকশন */
     #gallerySection {
       display: none;
-      animation: fadeIn 0.4s ease;
+      animation: fadeIn 0.35s ease;
     }
     .gallery-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 14px;
     }
     .gallery-header h2 {
       font-size: 20px;
     }
-    .back-btn {
-      background: rgba(255, 255, 255, 0.12);
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .action-btn {
+      background: rgba(255, 255, 255, 0.14);
       color: #fff;
       border: none;
-      padding: 8px 16px;
+      padding: 8px 14px;
       border-radius: 10px;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 13px;
     }
     .grid {
       display: grid;
@@ -93,7 +98,7 @@
       background: #1f1f2e;
       aspect-ratio: 1 / 1;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
     .grid-item img {
       width: 100%;
@@ -103,10 +108,16 @@
       transition: transform 0.25s;
     }
     .grid-item:hover img {
-      transform: scale(1.05);
+      transform: scale(1.04);
+    }
+    #statusMsg {
+      text-align: center;
+      opacity: 0.85;
+      margin-top: 16px;
+      font-size: 14px;
     }
 
-    /* ছবি বড় করে দেখার Modal */
+    /* ফুল স্ক্রিন প্রিভিউ */
     #lightbox {
       display: none;
       position: fixed;
@@ -121,13 +132,13 @@
       max-width: 100%;
       max-height: 85vh;
       border-radius: 14px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
     }
     #closeLightbox {
       position: absolute;
       top: 18px;
       right: 22px;
-      background: rgba(255,255,255,0.2);
+      background: rgba(255, 255, 255, 0.2);
       color: #fff;
       border: none;
       width: 38px;
@@ -138,14 +149,14 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body>
 
-  <!-- হোম স্ক্রিন: বড় ব্যানার + Show My Pic অপশন -->
+  <!-- হোম স্ক্রিন: বড় ব্যানার + Show My Pic অপশন -->
   <div id="homeSection">
     <div class="banner">
       <h1>💚 স্বাগতম, Sylvie-তে! 🌸</h1>
@@ -160,25 +171,15 @@
   <!-- গ্যালারি স্ক্রিন -->
   <div id="gallerySection">
     <div class="gallery-header">
-      <h2>📸 My Gallery</h2>
-      <button class="back-btn" onclick="closeGallery()">← Back</button>
+      <h2 id="galleryTitle">📸 My Gallery</h2>
+      <div class="header-actions">
+        <button class="action-btn" onclick="loadImages(true)">↻ Refresh</button>
+        <button class="action-btn" onclick="closeGallery()">← Back</button>
+      </div>
     </div>
 
-    <div class="grid">
-      <!-- এখানে তোমার GitHub-এ আপলোড করা ছবির নামগুলো বসাবে -->
-      <div class="grid-item" onclick="viewFull(this.querySelector('img').src)">
-        <img src="images/pic1.jpg" alt="Pic 1" />
-      </div>
-      <div class="grid-item" onclick="viewFull(this.querySelector('img').src)">
-        <img src="images/pic2.jpg" alt="Pic 2" />
-      </div>
-      <div class="grid-item" onclick="viewFull(this.querySelector('img').src)">
-        <img src="images/pic3.jpg" alt="Pic 3" />
-      </div>
-      <div class="grid-item" onclick="viewFull(this.querySelector('img').src)">
-        <img src="images/pic4.jpg" alt="Pic 4" />
-      </div>
-    </div>
+    <div class="grid" id="photoGrid"></div>
+    <p id="statusMsg"></p>
   </div>
 
   <!-- ফুল স্ক্রিন প্রিভিউ -->
@@ -188,19 +189,97 @@
   </div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    const OWNER = "bristy247";
+    const REPO = "sylvie-gallery";
+    const FOLDER = "images";
+    const EXTS = [".jpg", ".jpeg", ".png", ".webp"];
+    const CACHE_KEY = `sylvie_gallery_${OWNER}_${REPO}_${FOLDER}`;
 
-    // Telegram ইউজারের নাম দেখাবে
-    if (tg.initDataUnsafe?.user?.first_name) {
-      document.getElementById("welcomeText").innerText =
-        `হাই ${tg.initDataUnsafe.user.first_name} জান 😘 আমার স্পেশাল গ্যালারিতে তোমাকে স্বাগতম!`;
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const firstName = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name;
+      if (firstName) {
+        document.getElementById("welcomeText").innerText =
+          `হাই ${firstName} জান 😘 আমার স্পেশাল গ্যালারিতে তোমাকে স্বাগতম!`;
+      }
+    }
+
+    let loaded = false;
+
+    async function loadImages(forceRefresh = false) {
+      const grid = document.getElementById("photoGrid");
+      const status = document.getElementById("statusMsg");
+      status.innerText = "images ফোল্ডার থেকে ছবি লোড হচ্ছে...";
+
+      const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FOLDER}`;
+      let names = [];
+      let fromCache = false;
+
+      try {
+        const res = await fetch(apiUrl, {
+          headers: { Accept: "application/vnd.github+json" },
+          cache: forceRefresh ? "no-store" : "default"
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+
+        const items = await res.json();
+        names = items
+          .filter(item =>
+            item.type === "file" &&
+            EXTS.some(ext => item.name.toLowerCase().endsWith(ext))
+          )
+          .map(item => item.name)
+          .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
+
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), names }));
+      } catch (err) {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+        if (cached && Array.isArray(cached.names) && cached.names.length) {
+          names = cached.names;
+          fromCache = true;
+          status.innerText = "ক্যাশ থেকে ছবি দেখানো হচ্ছে (GitHub API সীমা বা নেটওয়ার্ক সমস্যা)।";
+        } else {
+          status.innerText = "গ্যালারি লোড হয়নি: " + err.message;
+          return;
+        }
+      }
+
+      grid.innerHTML = "";
+      if (!names.length) {
+        status.innerText = "images ফোল্ডারে .jpg, .jpeg, .png বা .webp ফাইল পাওয়া যায়নি।";
+        return;
+      }
+
+      const versionTag = Date.now();
+      names.forEach(name => {
+        const item = document.createElement("div");
+        item.className = "grid-item";
+
+        const img = document.createElement("img");
+        img.loading = "lazy";
+        const src = `${FOLDER}/${encodeURIComponent(name)}${forceRefresh ? `?v=${versionTag}` : ""}`;
+        img.src = src;
+        img.alt = name;
+        img.onclick = () => viewFull(img.src);
+        img.onerror = () => {
+          item.style.display = "none";
+        };
+
+        item.appendChild(img);
+        grid.appendChild(item);
+      });
+
+      document.getElementById("galleryTitle").innerText = `📸 My Gallery (${names.length})`;
+      if (!fromCache) status.innerText = "";
+      loaded = true;
     }
 
     function openGallery() {
       document.getElementById("homeSection").style.display = "none";
       document.getElementById("gallerySection").style.display = "block";
+      if (!loaded) loadImages(false);
     }
 
     function closeGallery() {
